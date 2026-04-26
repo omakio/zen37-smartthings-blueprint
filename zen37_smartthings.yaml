@@ -4,37 +4,19 @@ blueprint:
     Create automations for the Zooz Zen37 800LR 4-button scene controller
     when connected through the SmartThings integration.
 
-    Pick the four button event entities exposed on the device page
-    (Button 1 / Button 2 / Button 3 / Button 4). Requires the Zooz
-    community Edge driver in SmartThings to expose all 4 buttons and
-    2x–5x taps. SmartThings does not emit a "released" event for held
-    buttons, so only "held" is available.
+    Pick the remote device once — the blueprint discovers its four button
+    event entities automatically. Requires the Zooz community Edge driver
+    in SmartThings to expose all 4 buttons and 2x–5x taps. SmartThings
+    does not emit a "released" event for held buttons, so only "held" is
+    available.
   domain: automation
   source_url: https://github.com/omakio/zen37-smartthings-blueprint/blob/main/zen37_smartthings.yaml
   input:
-    button_1_entity:
-      name: Button 1 (Up/On) event entity
+    remote_device:
+      name: Wall remote device
+      description: The Zen37 wall remote, paired through SmartThings.
       selector:
-        entity:
-          domain: event
-          integration: smartthings
-    button_2_entity:
-      name: Button 2 (Down/Off) event entity
-      selector:
-        entity:
-          domain: event
-          integration: smartthings
-    button_3_entity:
-      name: Button 3 event entity
-      selector:
-        entity:
-          domain: event
-          integration: smartthings
-    button_4_entity:
-      name: Button 4 event entity
-      selector:
-        entity:
-          domain: event
+        device:
           integration: smartthings
 
     button_1_1_tap:
@@ -176,75 +158,71 @@ blueprint:
 mode: !input automation_mode
 max_exceeded: silent
 
+trigger_variables:
+  remote_device_id: !input remote_device
+
 trigger:
   - platform: state
-    entity_id: !input button_1_entity
-    id: button_1
-  - platform: state
-    entity_id: !input button_2_entity
-    id: button_2
-  - platform: state
-    entity_id: !input button_3_entity
-    id: button_3
-  - platform: state
-    entity_id: !input button_4_entity
-    id: button_4
+    entity_id: >-
+      {{ device_entities(remote_device_id) | select('match', '^event\\..*_button_\\d+$') | list }}
 
 condition:
-  - "{{ trigger.to_state.attributes.event_type not in [none, 'None', 'unknown', 'unavailable'] }}"
+  - "{{ trigger.to_state is not none }}"
+  - "{{ trigger.to_state.attributes.event_type not in [none, 'None'] }}"
 
 action:
   - variables:
       action_name: "{{ trigger.to_state.attributes.event_type }}"
+      button_num: "{{ trigger.entity_id.split('_button_')[-1] }}"
   - choose:
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'pushed' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'pushed' }}"
         sequence: !input button_1_1_tap
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'pushed_2x' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'pushed_2x' }}"
         sequence: !input button_1_2_tap
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'pushed_3x' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'pushed_3x' }}"
         sequence: !input button_1_3_tap
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'pushed_4x' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'pushed_4x' }}"
         sequence: !input button_1_4_tap
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'pushed_5x' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'pushed_5x' }}"
         sequence: !input button_1_5_tap
-      - conditions: "{{ trigger.id == 'button_1' and action_name == 'held' }}"
+      - conditions: "{{ button_num == '1' and action_name == 'held' }}"
         sequence: !input button_1_hold
 
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'pushed' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'pushed' }}"
         sequence: !input button_2_1_tap
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'pushed_2x' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'pushed_2x' }}"
         sequence: !input button_2_2_tap
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'pushed_3x' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'pushed_3x' }}"
         sequence: !input button_2_3_tap
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'pushed_4x' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'pushed_4x' }}"
         sequence: !input button_2_4_tap
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'pushed_5x' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'pushed_5x' }}"
         sequence: !input button_2_5_tap
-      - conditions: "{{ trigger.id == 'button_2' and action_name == 'held' }}"
+      - conditions: "{{ button_num == '2' and action_name == 'held' }}"
         sequence: !input button_2_hold
 
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'pushed' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'pushed' }}"
         sequence: !input button_3_1_tap
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'pushed_2x' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'pushed_2x' }}"
         sequence: !input button_3_2_tap
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'pushed_3x' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'pushed_3x' }}"
         sequence: !input button_3_3_tap
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'pushed_4x' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'pushed_4x' }}"
         sequence: !input button_3_4_tap
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'pushed_5x' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'pushed_5x' }}"
         sequence: !input button_3_5_tap
-      - conditions: "{{ trigger.id == 'button_3' and action_name == 'held' }}"
+      - conditions: "{{ button_num == '3' and action_name == 'held' }}"
         sequence: !input button_3_hold
 
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'pushed' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'pushed' }}"
         sequence: !input button_4_1_tap
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'pushed_2x' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'pushed_2x' }}"
         sequence: !input button_4_2_tap
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'pushed_3x' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'pushed_3x' }}"
         sequence: !input button_4_3_tap
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'pushed_4x' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'pushed_4x' }}"
         sequence: !input button_4_4_tap
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'pushed_5x' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'pushed_5x' }}"
         sequence: !input button_4_5_tap
-      - conditions: "{{ trigger.id == 'button_4' and action_name == 'held' }}"
+      - conditions: "{{ button_num == '4' and action_name == 'held' }}"
         sequence: !input button_4_hold
