@@ -6,8 +6,7 @@ remote is paired to a SmartThings hub, not directly to Z-Wave JS in HA).
 
 ## Requirements
 
-- Home Assistant **2026.4** or newer (uses templated `entity_id` in state
-  triggers via `trigger_variables`).
+- A reasonably recent Home Assistant (tested on 2026.4).
 - The [SmartThings integration](https://www.home-assistant.io/integrations/smartthings/) configured.
 - A Zooz Zen37 800LR paired to your SmartThings hub.
 - The **Zooz community Edge driver** installed in SmartThings — the stock

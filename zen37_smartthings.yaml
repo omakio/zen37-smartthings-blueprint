@@ -162,18 +162,19 @@ trigger_variables:
   remote_device_id: !input remote_device
 
 trigger:
-  - platform: state
-    entity_id: >-
-      {{ device_entities(remote_device_id) | select('match', '^event\\..*_button_\\d+$') | list }}
+  - platform: event
+    event_type: state_changed
 
 condition:
-  - "{{ trigger.to_state is not none }}"
-  - "{{ trigger.to_state.attributes.event_type not in [none, 'None'] }}"
+  - "{{ trigger.event.data.entity_id in device_entities(remote_device_id) }}"
+  - "{{ trigger.event.data.entity_id.startswith('event.') and '_button_' in trigger.event.data.entity_id }}"
+  - "{{ trigger.event.data.new_state is not none }}"
+  - "{{ trigger.event.data.new_state.attributes.event_type not in [none, 'None'] }}"
 
 action:
   - variables:
-      action_name: "{{ trigger.to_state.attributes.event_type }}"
-      button_num: "{{ trigger.entity_id.split('_button_')[-1] }}"
+      action_name: "{{ trigger.event.data.new_state.attributes.event_type }}"
+      button_num: "{{ trigger.event.data.entity_id.split('_button_')[-1] }}"
   - choose:
       - conditions: "{{ button_num == '1' and action_name == 'pushed' }}"
         sequence: !input button_1_1_tap
